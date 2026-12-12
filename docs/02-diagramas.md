@@ -153,10 +153,12 @@ classDiagram
 
 ## 2. Diagrama entidad-relación (ER)
 
-Modelo físico en SQL Server. Se usa **table-per-type (TPT)**: la tabla `REPARACIONES` guarda los datos comunes y las tablas `REPARACIONES_PREVENTIVAS` y `REPARACIONES_CORRECTIVAS` extienden con sus campos propios (así la herencia se ve reflejada en la base de datos).
+Modelo físico en SQL Server. Se usa **table-per-type (TPT)** en las dos jerarquías de herencia: `PERSONAS` guarda los datos comunes y `CLIENTES`/`TECNICOS` extienden; de igual forma `REPARACIONES` guarda los datos comunes y `REPARACIONES_PREVENTIVAS`/`REPARACIONES_CORRECTIVAS` extienden con sus campos propios. Así la herencia del dominio se ve reflejada en la base de datos.
 
 ```mermaid
 erDiagram
+    PERSONAS ||--o| CLIENTES : "se especializa en"
+    PERSONAS ||--o| TECNICOS : "se especializa en"
     CLIENTES ||--o{ BICICLETAS : "posee"
     BICICLETAS ||--o{ REPARACIONES : "tiene"
     TECNICOS ||--o{ REPARACIONES : "atiende"
@@ -164,7 +166,7 @@ erDiagram
     REPARACIONES ||--o| REPARACIONES_PREVENTIVAS : "se especializa en"
     REPARACIONES ||--o| REPARACIONES_CORRECTIVAS : "se especializa en"
 
-    CLIENTES {
+    PERSONAS {
         int Id PK
         string Nombre
         string Apellido
@@ -174,16 +176,14 @@ erDiagram
         datetime FechaRegistro
     }
 
+    CLIENTES {
+        int Id PK_FK
+    }
+
     TECNICOS {
-        int Id PK
-        string Nombre
-        string Apellido
-        string Telefono
-        string Email
-        string Direccion
+        int Id PK_FK
         string Especialidad
         bit Activo
-        datetime FechaRegistro
     }
 
     BICICLETAS {
