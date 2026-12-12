@@ -15,7 +15,13 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string cadenaConexion)
     {
         services.AddDbContext<TallerBicicletasDbContext>(options =>
-            options.UseSqlServer(cadenaConexion));
+            options.UseSqlServer(cadenaConexion, sqlServer =>
+                // Reintenta la conexión cuando el servidor aún no está listo
+                // (por ejemplo, mientras SQL Server termina de iniciar).
+                sqlServer.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(10),
+                    errorNumbersToAdd: null)));
 
         services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
         services.AddScoped<ITecnicoRepositorio, TecnicoRepositorio>();

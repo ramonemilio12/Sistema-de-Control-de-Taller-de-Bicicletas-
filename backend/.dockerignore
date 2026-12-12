@@ -1,0 +1,9 @@
+# No se copian a la imagen los artefactos de compilación locales ni
+# archivos de configuración de editores.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/TestResults/

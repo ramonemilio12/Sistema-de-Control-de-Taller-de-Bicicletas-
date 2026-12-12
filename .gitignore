@@ -71,3 +71,12 @@ $RECYCLE.BIN/
 .DS_Store
 .AppleDouble
 .LSOverride
+
+# Variables de entorno locales (contienen credenciales, no se suben)
+.env
+
+# Dependencias de Node del frontend
+node_modules/
+
+# Archivos compilados del frontend
+dist/

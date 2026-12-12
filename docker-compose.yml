@@ -1,0 +1,76 @@
+# -----------------------------------------------------------------------------
+# Sistema de Control de Taller de Bicicletas
+# Tres servicios independientes que se comunican por red interna de Docker:
+#   sqlserver -> base de datos SQL Server
+#   api       -> API REST (ASP.NET Core 8)
+#   frontend  -> aplicación web (React) servida por Nginx
+#
+# Uso:
+#   1. Copie ".env.example" como ".env" y ajuste la contraseña.
+#   2. Ejecute:  docker compose up --build
+#   3. Abra:     http://localhost:8080
+# -----------------------------------------------------------------------------
+
+services:
+  # --------------------------- Base de datos --------------------------------
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: taller-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Taller#2026!Dev}"
+    ports:
+      - "1433:1433"
+    volumes:
+      # Los datos se conservan aunque se detengan los contenedores.
+      - datos-sqlserver:/var/opt/mssql
+    healthcheck:
+      # La API solo arranca cuando la base de datos responde a consultas.
+      test:
+        - "CMD-SHELL"
+        - >
+          if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then
+            /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -Q "SELECT 1" -o /dev/null;
+          else
+            /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -b -Q "SELECT 1" -o /dev/null;
+          fi
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  # ------------------------------- API --------------------------------------
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taller-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      # La cadena de conexión apunta al servicio "sqlserver" de esta red.
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=SistemaTallerBicicletas;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Taller#2026!Dev};TrustServerCertificate=True;MultipleActiveResultSets=true"
+    ports:
+      # Swagger disponible en http://localhost:5080/swagger
+      - "5080:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  # ----------------------------- Frontend -----------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # El frontend llama a la API con ruta relativa; Nginx hace el proxy.
+        VITE_API_URL: "/api"
+    container_name: taller-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  datos-sqlserver:
