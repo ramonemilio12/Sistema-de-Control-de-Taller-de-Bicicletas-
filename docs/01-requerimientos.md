@@ -1,7 +1,7 @@
 # Sistema de Control de Taller de Bicicletas — Documento de Requerimientos
 
 **Proyecto final universitario**
-**Autor:** Angelo Jiménez Calderón
+**Autor:** Ramon Emilio jimenez
 **Versión:** 1.0 (Fase 1)
 **Fecha:** 2026-12-12
 

@@ -8,7 +8,7 @@ El proyecto está construido con **arquitectura en capas** y aplica de forma exp
 los principios de la Programación Orientada a Objetos (encapsulamiento, herencia,
 polimorfismo, abstracción y sobrecarga).
 
-> **Proyecto final universitario** — Autor: Angelo Jiménez Calderón.
+> **Proyecto final universitario** — Autor: Ramon Emilio jimenez.
 
 ---
 
