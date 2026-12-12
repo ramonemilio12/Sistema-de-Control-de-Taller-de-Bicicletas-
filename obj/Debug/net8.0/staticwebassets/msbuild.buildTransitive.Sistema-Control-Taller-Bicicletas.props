@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\buildMultiTargeting\Sistema-Control-Taller-Bicicletas.props" />
-</Project>

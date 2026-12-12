@@ -223,7 +223,7 @@ Diseñar y construir un sistema web distribuido que gestione de forma ordenada c
 | RN-04 | El número de serie de una bicicleta es obligatorio y **único** en el sistema. |
 | RN-05 | Toda reparación pertenece a una bicicleta y tiene un técnico asignado. |
 | RN-06 | Solo se permiten las transiciones de estado definidas en la §10. |
-| RN-07 | Costo total = mano de obra + costo de piezas; con descuento se aplica sobre el subtotal. El descuento debe estar entre 0 % y 100 %. |
+| RN-07 | Costo total = mano de obra + costo de piezas, ajustado por las reglas del tipo de reparación (RN-17 y RN-18). Con descuento, este se aplica sobre el subtotal y debe estar entre 0 % y 100 %. |
 | RN-08 | No se pueden modificar diagnóstico ni costos de una orden `Entregada` o `Cancelada`. |
 | RN-09 | Al pasar a `Entregada`, se fija automáticamente la fecha de entrega. |
 | RN-10 | `Entregada` y `Cancelada` son estados finales (no admiten más cambios de estado). |
@@ -233,6 +233,8 @@ Diseñar y construir un sistema web distribuido que gestione de forma ordenada c
 | RN-14 | Los **ingresos del mes** consideran únicamente órdenes en estado `Entregada` con fecha de entrega dentro del mes en curso. |
 | RN-15 | Todos los montos se manejan en pesos dominicanos (RD$) con dos decimales. |
 | RN-16 | El tipo de reparación (preventiva/correctiva) se determina por la subclase concreta creada. |
+| RN-17 | Reparación **preventiva**: si incluye revisión completa, se aplica un **10 % de descuento sobre la mano de obra** (paquete de mantenimiento). |
+| RN-18 | Reparación **correctiva**: si está **en garantía**, no se cobra la mano de obra; solo se cobran las piezas. |
 
 ---
 
