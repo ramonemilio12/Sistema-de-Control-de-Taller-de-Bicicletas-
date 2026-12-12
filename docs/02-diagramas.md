@@ -177,11 +177,11 @@ erDiagram
     }
 
     CLIENTES {
-        int Id PK_FK
+        int Id PK, FK
     }
 
     TECNICOS {
-        int Id PK_FK
+        int Id PK, FK
         string Especialidad
         bit Activo
     }
@@ -211,20 +211,20 @@ erDiagram
     }
 
     REPARACIONES_PREVENTIVAS {
-        int Id PK_FK
+        int Id PK, FK
         bit RevisionCompleta
         datetime ProximoMantenimiento
     }
 
     REPARACIONES_CORRECTIVAS {
-        int Id PK_FK
+        int Id PK, FK
         bit EsGarantia
         string Severidad
     }
 
     DIAGNOSTICOS {
         int Id PK
-        int ReparacionId FK_UK
+        int ReparacionId FK, UK
         string Descripcion
         string Recomendaciones
         decimal CostoEstimado
