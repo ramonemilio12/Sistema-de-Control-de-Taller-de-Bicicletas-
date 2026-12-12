@@ -16,6 +16,7 @@ public class ClienteRepositorio : RepositorioBase<Cliente>, IClienteRepositorio
     public override async Task<IReadOnlyList<Cliente>> ObtenerTodosAsync()
         => await Context.Clientes
             .AsNoTracking()
+            .Include(c => c.Bicicletas)
             .OrderBy(c => c.Apellido)
             .ThenBy(c => c.Nombre)
             .ToListAsync();

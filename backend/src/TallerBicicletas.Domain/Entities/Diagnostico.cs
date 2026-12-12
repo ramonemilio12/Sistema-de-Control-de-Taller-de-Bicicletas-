@@ -43,4 +43,21 @@ public class Diagnostico
         CostoEstimado = costoEstimado;
         FechaDiagnostico = DateTime.Now;
     }
+
+    /// <summary>
+    /// Actualiza los datos del diagnóstico existente (mientras la orden no esté
+    /// cerrada). Conserva la relación 1:1 con la reparación.
+    /// </summary>
+    public void Actualizar(string descripcion, string? recomendaciones, decimal costoEstimado)
+    {
+        if (string.IsNullOrWhiteSpace(descripcion))
+            throw new DomainException("La descripción del diagnóstico es obligatoria.");
+        if (costoEstimado < 0m)
+            throw new DomainException("El costo estimado no puede ser negativo.");
+
+        Descripcion = descripcion.Trim();
+        Recomendaciones = recomendaciones?.Trim();
+        CostoEstimado = costoEstimado;
+        FechaDiagnostico = DateTime.Now;
+    }
 }

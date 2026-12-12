@@ -22,11 +22,39 @@ public class ReparacionRepositorio : RepositorioBase<Reparacion>, IReparacionRep
             .Include(r => r.Tecnico)
             .Include(r => r.Diagnostico);
 
+    /// <summary>
+    /// Igual que <see cref="Consulta"/> pero con seguimiento de cambios, para
+    /// poder modificar la orden (estado, costos, diagnóstico) y guardarla.
+    /// </summary>
+    private IQueryable<Reparacion> ConsultaConSeguimiento()
+        => Context.Reparaciones
+            .Include(r => r.Bicicleta)
+                .ThenInclude(b => b!.Cliente)
+            .Include(r => r.Tecnico)
+            .Include(r => r.Diagnostico);
+
     public override async Task<IReadOnlyList<Reparacion>> ObtenerTodosAsync()
         => await Consulta().OrderByDescending(r => r.FechaRecepcion).ToListAsync();
 
     public override async Task<Reparacion?> ObtenerPorIdAsync(int id)
-        => await Consulta().FirstOrDefaultAsync(r => r.Id == id);
+        => await ConsultaConSeguimiento().FirstOrDefaultAsync(r => r.Id == id);
+
+    public async Task<int> ObtenerSiguienteSecuenciaOrdenAsync(int anio)
+    {
+        var prefijo = $"REP-{anio}-";
+
+        var numeros = await Context.Reparaciones
+            .Where(r => r.NumeroOrden.StartsWith(prefijo))
+            .Select(r => r.NumeroOrden)
+            .ToListAsync();
+
+        var maximo = numeros
+            .Select(n => int.TryParse(n[prefijo.Length..], out var valor) ? valor : 0)
+            .DefaultIfEmpty(0)
+            .Max();
+
+        return maximo + 1;
+    }
 
     public async Task<IReadOnlyList<Reparacion>> ObtenerPorBicicletaAsync(int bicicletaId)
         => await Consulta()

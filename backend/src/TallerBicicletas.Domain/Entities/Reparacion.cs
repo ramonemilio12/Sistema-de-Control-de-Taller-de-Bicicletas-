@@ -151,15 +151,18 @@ public abstract class Reparacion
     }
 
     /// <summary>
-    /// Registra el diagnóstico de la orden (RN-08: no se permite en órdenes
-    /// cerradas). Si la orden estaba "Recibida", avanza a "EnDiagnostico".
+    /// Registra o actualiza el diagnóstico de la orden (RN-08: no se permite en
+    /// órdenes cerradas). Si la orden estaba "Recibida", avanza a "EnDiagnostico".
     /// </summary>
     public void RegistrarDiagnostico(string descripcion, string? recomendaciones, decimal costoEstimado)
     {
         if (EstaCerrada)
             throw new DomainException("No se puede registrar un diagnóstico en una reparación entregada o cancelada.");
 
-        Diagnostico = new Diagnostico(Id, descripcion, recomendaciones, costoEstimado);
+        if (Diagnostico is null)
+            Diagnostico = new Diagnostico(Id, descripcion, recomendaciones, costoEstimado);
+        else
+            Diagnostico.Actualizar(descripcion, recomendaciones, costoEstimado);
 
         if (Estado == EstadoReparacion.Recibida)
             CambiarEstado(EstadoReparacion.EnDiagnostico);

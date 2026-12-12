@@ -20,6 +20,12 @@ public interface IReparacionRepositorio : IRepositorio<Reparacion>
         DateTime? desde,
         DateTime? hasta);
 
+    /// <summary>
+    /// Devuelve el siguiente número secuencial de orden para el año indicado.
+    /// Se usa para generar un <c>NumeroOrden</c> único (por ejemplo REP-2026-0007).
+    /// </summary>
+    Task<int> ObtenerSiguienteSecuenciaOrdenAsync(int anio);
+
     /// <summary>Reparaciones activas (no Entregada ni Cancelada).</summary>
     Task<IReadOnlyList<Reparacion>> ObtenerActivasAsync();
 
